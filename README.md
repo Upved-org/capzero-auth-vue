@@ -1,0 +1,13 @@
+# CapZero Auth for Vue
+
+A standalone browser application calls a separate Express API. The API handles the OIDC redirect and stores tokens. The browser sees an opaque HttpOnly cookie. Vite forwards login, callback, refresh, logout and API requests to the server under the same HTTPS origin.
+
+1. Install Node.js 24 or later and run `npm ci`.
+2. In CapZero Auth, register a development application. Use `https://localhost:3000/callback`, `https://localhost:3000/signed-out` and `https://localhost:3000/api/me`. Copy `.env.example` to `.env` and enter the issuer, client ID and API resource.
+3. Confirm the resource-server credential in the workspace with MFA. Put its ID and value in the server environment only. In Customers, invite an inbox you control.
+4. Run `npm run api` in one terminal and `npm run dev` in another. Trust the local development certificate in your browser. Use a same-origin reverse proxy to the API after deployment.
+5. Open `https://localhost:3000`, select **Sign in**, enter the code and call the protected API. **Refresh session** rotates the grant. **Sign out** revokes it. A suspended customer's next protected request is denied.
+
+Production needs its own CapZero registration, verified account and sender domains, server credential, and HTTPS front end. Keep cookies, authorization headers and callback query strings out of server logs. The sample API stores opaque sessions in SQLite on a single persistent Node instance. For multiple instances, share a transactional store. The server helper comes from the [public Express integration](https://github.com/Upved-org/capzero-auth-express) at the revision pinned in the lockfile.
+
+`npm test` checks access refusals with synthetic settings. `npm run build` builds the application.
