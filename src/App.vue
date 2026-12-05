@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { customer } from "./customer.js";
 const state = ref({ loading: true });
+const accountPage = window.location.pathname === "/account";
 async function load() {
   try {
     state.value = { subject: await customer() };
@@ -28,6 +29,13 @@ onMounted(load);
         <button>Sign out</button>
       </form></template
     >
-    <form v-else action="/login" method="post"><button>Sign in</button></form>
+    <template v-else>
+      <form v-if="accountPage" action="/refresh" method="post">
+        <button>Refresh session</button>
+      </form>
+      <form action="/login" method="post">
+        <button>{{ accountPage ? "Sign in again" : "Sign in" }}</button>
+      </form>
+    </template>
   </main>
 </template>
